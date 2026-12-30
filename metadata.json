@@ -1,7 +1,7 @@
 {
   "name": "UbjCommerce ERP Comercial Multiloja & PDV Offline",
   "description": "ERP comercial com PDV offline-first, fiscal NFC-e, auditoria, permiss\u00f5es e sync Supabase.",
-  "version": "1.8.5",
+  "version": "1.8.6",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "pdv-offline",

@@ -1,8 +1,8 @@
 {
   "name": "ubj-commerce",
   "private": true,
-  "version": "1.8.5",
-  "description": "UbjCommerce ERP v1.8.5 \u2014 conting\u00eancia NFC-e, permiss\u00f5es, chave de produto",
+  "version": "1.8.6",
+  "description": "UbjCommerce ERP v1.8.6 \u2014 issuer chaves, E2E caixa, deploy Vercel/Edge",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",

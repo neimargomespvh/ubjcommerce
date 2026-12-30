@@ -1,36 +1,71 @@
-# Deploy em produção — UbjCommerce 1.8.1
+# Deploy em produção — UbjCommerce 1.8.6
 
-## 1. Build
+## Visão geral
+
+| Camada | Tecnologia | Observação |
+|--------|------------|------------|
+| Front (PWA) | Vite → estático HTTPS | Vercel / Cloudflare / Nginx |
+| Backend fiscal / licença | Supabase Edge Functions | Tokens **nunca** no browser em prod |
+| Dados multi-loja | Supabase Postgres + RLS | Migrations em `supabase/migrations/` |
+| Offline local | IndexedDB | Continua funcionando sem nuvem |
+
+## 1. Variáveis (`.env.local` / Vercel Environment Variables)
+
+```bash
+# Obrigatório para sync / OAuth / licença server
+VITE_SUPABASE_URL=https://xxxx.supabase.co
+VITE_SUPABASE_ANON_KEY=eyJ...
+
+# Proxy fiscal (Edge Function) — obrigatório em produção se emitir NFC-e real
+VITE_FISCAL_PROXY_URL=https://xxxx.supabase.co/functions/v1/fiscal-proxy
+VITE_FISCAL_PROVIDER=focusnfe   # ou nuvemfiscal
+
+# Opcional: forçar homologação no front
+# VITE_FISCAL_ENVIRONMENT=homologacao
+```
+
+**Não** coloque `service_role`, token Focus ou client_secret da Nuvem Fiscal no front.
+
+## 2. Build local
 
 ```bash
 cp .env.example .env.local
-# Preencha:
-# VITE_SUPABASE_URL=
-# VITE_SUPABASE_ANON_KEY=
-# VITE_FISCAL_PROXY_URL=https://<PROJECT>.supabase.co/functions/v1/fiscal-proxy
-# VITE_FISCAL_PROVIDER=focusnfe   # ou nuvemfiscal
+# edite as variáveis
 
 npm ci
 npm run build
-# artefato: dist/
+# saída: dist/
 ```
 
-## 2. Hospedagem estática (HTTPS obrigatório)
+## 3. Vercel (recomendado)
 
-### Vercel
+1. Importe o repositório GitHub `ubjcommerce`.
+2. Framework preset: **Vite** (ou use o `vercel.json` do repo).
+3. Environment Variables: as mesmas do `.env.local`.
+4. Deploy:
 
 ```bash
-npx vercel --prod
+npm i -g vercel
+vercel login
+vercel --prod
 ```
 
-Framework preset: Vite. Output: `dist`.
+SPA: o `vercel.json` já faz rewrite para `index.html` e headers básicos de segurança.
 
-### Cloudflare Pages
+### Checklist pós-deploy Vercel
 
-Build command: `npm run build`  
-Output directory: `dist`
+- [ ] HTTPS ativo
+- [ ] Abre login sem 404 em rotas profundas (F5 em `/`)
+- [ ] Service Worker / PWA (manifest em `/manifest.webmanifest`)
+- [ ] Console sem erro de CORS nas Edge Functions
 
-### Nginx
+## 4. Cloudflare Pages
+
+- Build command: `npm run build`
+- Output directory: `dist`
+- Variáveis: mesmas `VITE_*`
+
+## 5. Nginx
 
 ```nginx
 server {
@@ -39,66 +74,69 @@ server {
   root /var/www/ubjcommerce/dist;
   index index.html;
 
-  # SPA
+  location /assets/ {
+    expires 1y;
+    add_header Cache-Control "public, immutable";
+  }
+
   location / {
     try_files $uri $uri/ /index.html;
   }
-
-  add_header X-Frame-Options DENY;
-  add_header X-Content-Type-Options nosniff;
-  add_header Referrer-Policy strict-origin-when-cross-origin;
-  add_header Content-Security-Policy "default-src 'self'; connect-src 'self' https://*.supabase.co https://api.focusnfe.com.br https://homologacao.focusnfe.com.br https://api.nuvemfiscal.com.br https://api.sandbox.nuvemfiscal.com.br https://auth.nuvemfiscal.com.br; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self';" always;
 }
 ```
 
-## 3. Supabase
-
-1. Rode as migrations: `./scripts/apply_migrations.sh`
-2. Authentication → desative **Enable sign ups**
-3. URL Configuration → Site URL = `https://erp.seudominio.com`
-4. API → CORS / allowed origins = domínio de produção
-
-### Edge Functions
+## 6. Supabase — migrations e Edge Functions
 
 ```bash
-supabase functions deploy fiscal-proxy
-supabase functions deploy license-check
+# CLI
+npm i -g supabase
+supabase login
+supabase link --project-ref SEU_PROJECT_REF
 
-# Secrets
-supabase secrets set FOCUSNFE_TOKEN=...
-supabase secrets set NUVEMFISCAL_CLIENT_ID=...
-supabase secrets set NUVEMFISCAL_CLIENT_SECRET=...
-# opcional:
-# supabase secrets set NUVEMFISCAL_TOKEN=...
+# SQL
+./scripts/apply_migrations.sh
+# ou: supabase db push
+
+# Functions
+./scripts/deploy_edge_functions.sh
 ```
 
-### Licença server-side
+### Secrets das functions
 
-Inserir registro (SQL Editor, service role):
-
-```sql
-INSERT INTO public.company_licenses (
-  company_id, company_key, status, contract_start, contract_end, plan_code
-) VALUES (
-  'comp_01',
-  '18452923000144',  -- CNPJ só dígitos ou chave combinada
-  'active',
-  CURRENT_DATE,
-  CURRENT_DATE + 365,
-  'standard'
-);
+```bash
+supabase secrets set \
+  FOCUSNFE_TOKEN=... \
+  NUVEM_CLIENT_ID=... \
+  NUVEM_CLIENT_SECRET=...
 ```
 
-O app chama `license-check` após login e **bloqueia** se `enforce=true` e `level=blocked`.
+`SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` já vêm no runtime das functions.
 
-## 4. Checklist go-live
+### Tabelas de licença
 
-- [ ] HTTPS ativo  
-- [ ] Migrations 001–006 aplicadas  
-- [ ] Sign ups desabilitado  
-- [ ] `VITE_FISCAL_PROXY_URL` apontando para `fiscal-proxy`  
-- [ ] Secrets Focus/Nuvem no Edge (não no frontend)  
-- [ ] CORS Supabase só do domínio  
-- [ ] Teste homologação NFC-e  
-- [ ] Master trocou senha inicial  
-- [ ] Backup do projeto Supabase agendado  
+Migration `20261229000006_licenses.sql` → tabela `company_licenses` usada por `license-check`.
+
+## 7. Homologação rápida
+
+1. Login Master → onboarding (ou padrões)
+2. **Empresas & Contrato** → emitir chave de teste → ativar
+3. PDV venda dinheiro (E2E: `npm run test:e2e`)
+4. Fiscal: modo homologação + proxy
+5. Sync Center: teste de conexão Supabase
+
+## 8. Segurança comercial
+
+- Token GitHub / PAT: nunca no remote URL (`git remote -v` limpo)
+- Chaves de produto: emitidas no painel Master; checksum amarra ao CNPJ
+- PIN local com hash `h1:`; senha bootstrap obrigatória na 1ª entrada
+- CORS das Edge Functions: ajuste `Access-Control-Allow-Origin` para o domínio do front em produção endurecida
+
+## 9. Comandos úteis
+
+```bash
+npm test              # unitários
+npm run test:e2e      # Playwright
+npm run build
+./scripts/deploy_edge_functions.sh
+./subir_github.sh --repo-only "deploy notes"
+```

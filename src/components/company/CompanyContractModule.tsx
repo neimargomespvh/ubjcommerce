@@ -12,6 +12,7 @@ import {
 } from '../../services/licenseService';
 import { Building2, Calendar, Save, ShieldAlert, Unlock } from 'lucide-react';
 import { LicenseActivationPanel } from './LicenseActivationPanel';
+import { LicenseKeyIssuerPanel } from './LicenseKeyIssuerPanel';
 
 interface Props {
   currentUser: UserProfile;
@@ -264,6 +265,11 @@ export const CompanyContractModule: React.FC<Props> = ({ currentUser, onChanged 
           <p className="text-xs text-slate-500">
             Somente o Master pode alterar datas de vencimento e liberar acesso após bloqueio.
           </p>
+        )}
+        {isMaster && (
+          <div className="mt-6">
+            <LicenseKeyIssuerPanel currentUser={currentUser} />
+          </div>
         )}
         {canEdit && company && (
           <div className="mt-6">

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.6 — 2026-12-30
+
+### Revenda, sidebar caixa e deploy
+- Painel **Emissão de chaves (revenda)** em Empresas & Contrato (histórico local + CSV)
+- E2E: troca real Master → Caixa na Navbar e abas filtradas
+- E2E: geração de chave no issuer
+- `vercel.json` (SPA rewrite + headers)
+- `scripts/deploy_edge_functions.sh` + `docs/DEPLOY-PRODUCAO.md` atualizado
+- `supabase/functions/README.md`
+
 ## 1.8.5 — 2026-12-30
 
 ### Contingência, permissões e chave de produto

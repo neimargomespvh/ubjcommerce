@@ -98,6 +98,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <span className="text-slate-700 font-medium">{currentUser.name}</span>
           <span className="text-[10px] text-slate-400 uppercase tracking-wider">({currentUser.role})</span>
           <select
+            data-testid="nav-user-switch"
             value={currentUser.id}
             onChange={(e) => {
               const u = users.find(item => item.id === e.target.value);
