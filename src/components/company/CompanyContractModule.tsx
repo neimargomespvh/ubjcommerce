@@ -11,6 +11,7 @@ import {
   daysUntil,
 } from '../../services/licenseService';
 import { Building2, Calendar, Save, ShieldAlert, Unlock } from 'lucide-react';
+import { LicenseActivationPanel } from './LicenseActivationPanel';
 
 interface Props {
   currentUser: UserProfile;
@@ -263,6 +264,20 @@ export const CompanyContractModule: React.FC<Props> = ({ currentUser, onChanged 
           <p className="text-xs text-slate-500">
             Somente o Master pode alterar datas de vencimento e liberar acesso após bloqueio.
           </p>
+        )}
+        {canEdit && company && (
+          <div className="mt-6">
+            <LicenseActivationPanel
+              companyId={company.id}
+              currentUser={currentUser}
+              allowGenerateDemo={import.meta.env.DEV}
+              onActivated={() => {
+                reload();
+                onChanged?.();
+                setFeedback('Licença ativada pela chave de produto.');
+              }}
+            />
+          </div>
         )}
       </div>
     </div>

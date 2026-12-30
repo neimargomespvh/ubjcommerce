@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.8.5 — 2026-12-30
+
+### Contingência, permissões e chave de produto
+- E2E contingência NFC-e (offline + justificativa mínima)
+- Testes unitários de permissão por perfil (caixa, vendedor, overrides)
+- Ativação comercial por **chave de produto** `UBJ-1Y-AAAAMMDD-XXXXXXXX`
+- UI: `LicenseActivationPanel` na tela de bloqueio e em Empresas & Contrato
+- Hooks DEV: `__fiscal`, `__license`, `__permissions`
+
 ## 1.8.4 — 2026-12-30
 
 ### Ciclo E2E + onboarding UX

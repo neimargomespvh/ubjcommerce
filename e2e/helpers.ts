@@ -68,3 +68,10 @@ export async function waitForErpStorage(page: Page) {
   });
 }
 
+export async function flushErpStorage(page: Page) {
+  await page.evaluate(async () => {
+    const erp = (window as unknown as { __erpStorage: { flush?: () => Promise<void> } }).__erpStorage;
+    if (erp.flush) await erp.flush();
+  });
+}
+

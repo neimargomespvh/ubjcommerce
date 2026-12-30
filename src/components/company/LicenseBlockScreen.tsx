@@ -3,6 +3,7 @@ import type { UserProfile } from '../../types/erp';
 import type { LicenseStatus } from '../../services/licenseService';
 import { formatBr, renewContract } from '../../services/licenseService';
 import { ShieldOff, Unlock, LogOut } from 'lucide-react';
+import { LicenseActivationPanel } from './LicenseActivationPanel';
 
 interface Props {
   status: LicenseStatus;
@@ -79,6 +80,14 @@ export const LicenseBlockScreen: React.FC<Props> = ({
               <Unlock className="w-4 h-4" />
               {loading ? 'Liberando…' : 'Renovar e desbloquear'}
             </button>
+            <div className="pt-2">
+              <LicenseActivationPanel
+                companyId={status.company.id}
+                currentUser={currentUser}
+                onActivated={onRenewed}
+                allowGenerateDemo={import.meta.env.DEV}
+              />
+            </div>
           </div>
         ) : (
           <p className="text-xs text-slate-500 mb-6">

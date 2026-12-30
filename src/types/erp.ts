@@ -28,6 +28,8 @@ export interface Company {
   /** Quem liberou a última renovação (user id) */
   contractRenewedBy?: string;
   contractRenewedAt?: string;
+  /** Últimos 4 da chave de produto usada na ativação */
+  productKeyLast4?: string;
 }
 
 export interface Branch {
