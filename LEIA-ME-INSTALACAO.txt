@@ -1,0 +1,33 @@
+================================================================================
+  UbjCommerce v1.8.0 — Instalação Windows
+================================================================================
+
+INSTALAÇÃO
+----------
+1. Extraia o ZIP em pasta nova (ex.: C:\UbjCommerce)
+2. Instale Node.js 20 LTS em https://nodejs.org
+3. Execute INSTALAR.bat
+4. Execute Iniciar-ERP.bat → http://localhost:3000
+
+PRIMEIRO ACESSO (Master)
+------------------------
+  E-mail: admin@ubjcommerce.com
+  Senha inicial: CHANGE_ME_ON_FIRST_LOGIN
+  → O sistema EXIGE troca de senha no primeiro login
+  → Use senha forte (mínimo 8 caracteres)
+
+NFC-e
+-----
+  Sem gateway configurado, documentos são SEM VALOR FISCAL.
+  Em PRODUÇÃO use proxy (VITE_FISCAL_PROXY_URL) — não embuta tokens no frontend.
+  Homologação: configure token na aba Fiscal e teste antes de produção.
+
+GITHUB
+------
+  Repositório: https://github.com/neimargomespvh/ubjcommerce.git
+
+LEGAL
+-----
+  LICENSE (uso comercial proprietário) e PRIVACY.md (LGPD).
+
+================================================================================
