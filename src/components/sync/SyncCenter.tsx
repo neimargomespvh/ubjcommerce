@@ -109,7 +109,7 @@ export const SyncCenter: React.FC<SyncCenterProps> = ({ isOnline, onToggleOnline
   const syncedCount = outbox.filter(e => e.status === 'synced').length;
 
   return (
-    <div className="flex-1 flex flex-col p-6 overflow-hidden bg-slate-50">
+    <div data-testid="sync-center" className="flex-1 flex flex-col p-6 overflow-hidden bg-slate-50">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
@@ -143,6 +143,7 @@ export const SyncCenter: React.FC<SyncCenterProps> = ({ isOnline, onToggleOnline
           </button>
 
           <button
+            data-testid="sync-manual"
             onClick={handleManualSync}
             disabled={isSyncing || !isOnline || pendingCount === 0}
             className="flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold disabled:opacity-50 transition-colors shadow-sm"
@@ -154,7 +155,7 @@ export const SyncCenter: React.FC<SyncCenterProps> = ({ isOnline, onToggleOnline
       </div>
 
       {syncFeedback && (
-        <div className="mb-4 p-3 bg-blue-50 border border-blue-200 text-blue-900 rounded-lg text-xs flex items-center gap-2">
+        <div data-testid="sync-feedback" className="mb-4 p-3 bg-blue-50 border border-blue-200 text-blue-900 rounded-lg text-xs flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
           <span>{syncFeedback}</span>
         </div>
@@ -310,7 +311,7 @@ A 002 endurece profiles, companies e grants.`}
                 Fila Local Outbox (Append-Only)
               </span>
               <span className="text-xs text-slate-500">
-                Pendentes: <strong className="text-amber-600 tabular-nums">{pendingCount}</strong> · Sincronizados: <strong className="text-emerald-600 tabular-nums">{syncedCount}</strong>
+                Pendentes: <strong data-testid="sync-pending-count" className="text-amber-600 tabular-nums">{pendingCount}</strong> · Sincronizados: <strong className="text-emerald-600 tabular-nums">{syncedCount}</strong>
               </span>
             </div>
 

@@ -1,8 +1,8 @@
 {
   "name": "ubj-commerce",
   "private": true,
-  "version": "1.8.3",
-  "description": "UbjCommerce ERP v1.8.3 — E2E Playwright PDV + onboarding Supabase",
+  "version": "1.8.4",
+  "description": "UbjCommerce ERP v1.8.4 \u2014 E2E license/outbox + onboarding UX",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",

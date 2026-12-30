@@ -2,7 +2,7 @@
 
 Sistema ERP modular para varejo e atacado brasileiro, com **frente de caixa (PDV) de alta velocidade**, operação **offline-first** (padrão Outbox) e backend **Supabase PostgreSQL** com **RLS multiempresa**.
 
-**Versão: 1.8.3**  
+**Versão: 1.8.4**  
 **Repositório:** https://github.com/neimargomespvh/ubjcommerce
 
 ## Funcionalidades
@@ -82,6 +82,12 @@ VITE_FISCAL_PROVIDER=simulated
 Em **produção**, não use `VITE_FOCUSNFE_TOKEN` / `VITE_NUVEMFISCAL_CLIENT_SECRET` no frontend — configure um **proxy** e a aba Fiscal.
 
 No painel Supabase Auth: desative **Enable sign ups** (cadastro público).
+
+## Ciclo 1.8.4
+
+- E2E licença (`e2e/license.spec.ts`) e outbox (`e2e/outbox.spec.ts`)
+- Onboarding: progresso %, máscara CNPJ, Enter, “Usar padrões”
+- Hooks DEV `__erpStorage` / `__syncEngine`
 
 ## Semana 3+ (1.8.3)
 

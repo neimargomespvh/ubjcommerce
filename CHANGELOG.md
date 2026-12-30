@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.4 — 2026-12-30
+
+### Ciclo E2E + onboarding UX
+- E2E: bloqueio de licença (vencido → renovar Master) e outbox/sync (demo + offline)
+- Hooks DEV: `window.__erpStorage` / `window.__syncEngine` para testes
+- Onboarding: barra de progresso %, máscara CNPJ, Enter para avançar, “Usar padrões e entrar”
+- `data-testid` em LicenseBlockScreen e SyncCenter
+
 ## 1.8.3 — 2026-12-30
 
 ### Semana 3+ — E2E e onboarding nuvem
